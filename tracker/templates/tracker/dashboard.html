@@ -35,6 +35,10 @@
 <body>
     <div class="container">
         <h1>Welcome, {{ request.user.username }}!</h1>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+        </form>
         
         <div class="card">
             <h3>Total Spent: ${{ total_spent }}</h3>
@@ -74,7 +78,7 @@
         </div>
 
         <!-- Budget Progress Section -->
-        <h2>Category Budgets & Spending</h2>
+        <h2>Category Budgets & Spending ({{ today|date:"F Y" }})</h2>
         <div class="budget-grid">
             {% for item in budget_progress %}
             <div class="budget-card">

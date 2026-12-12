@@ -1,8 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Sum
+from django.utils import timezone
 from .models import Expense, Category, Budget
 from .forms import ExpenseForm, CategoryForm, BudgetForm
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    form = UserCreationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.save())
+        return redirect('dashboard')
+    return render(request, 'tracker/signup.html', {'form': form})
 
 @login_required
 def dashboard(request):
@@ -45,10 +57,14 @@ def dashboard(request):
     
     total_spent = sum(exp.amount for exp in expenses)
 
+    # Budgets are monthly, so only count this month's expenses against them
+    today = timezone.localdate()
+    this_month = expenses.filter(date__year=today.year, date__month=today.month)
+
     # Calculate budget progress per category
     budget_progress = []
     for cat in categories:
-        spent = expenses.filter(category=cat).aggregate(total=Sum('amount'))['total'] or 0
+        spent = this_month.filter(category=cat).aggregate(total=Sum('amount'))['total'] or 0
         budget_obj = budgets.filter(category=cat).first()
         limit = budget_obj.monthly_limit if budget_obj else 0
         
@@ -74,12 +90,14 @@ def dashboard(request):
         'expenses': expenses,
         'categories': categories,
         'total_spent': total_spent,
+        'today': today,
         'form': form,
         'category_form': category_form,
         'budget_form': budget_form,
         'budget_progress': budget_progress,
     }
     return render(request, 'tracker/dashboard.html', context)
+@login_required
 def delete_expense(request, pk):
     # Ensure the user can only delete their own expenses
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
