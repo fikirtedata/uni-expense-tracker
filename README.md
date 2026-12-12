@@ -30,3 +30,16 @@ Follow these steps to run the project locally on your machine:
    ```bash
    git clone [https://github.com/fikirtedata/uni-expense-tracker.git](https://github.com/fikirtedata/uni-expense-tracker.git)
    cd uni-expense-tracker
+   pip install -r requirements.txt
+   export DEBUG=True        # Windows PowerShell: $env:DEBUG="True"
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+---
+
+## ⚙️ Deploying on Render
+
+* **Build command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+* **Start command:** `gunicorn config.wsgi:application`
+* **Environment variables:** `SECRET_KEY` (required), `DATABASE_URL` (optional, a hosted Postgres so data survives restarts). Do not set `DEBUG`.
