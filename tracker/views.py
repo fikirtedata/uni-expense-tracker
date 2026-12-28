@@ -18,11 +18,14 @@ def signup(request):
 
 @login_required
 def dashboard(request):
+    expense_form = ExpenseForm(user=request.user)
+    category_form = CategoryForm()
+    budget_form = BudgetForm(user=request.user)
     if request.method == 'POST':
         if 'add_expense' in request.POST:
-            form = ExpenseForm(request.POST, user=request.user)
-            if form.is_valid():
-                expense = form.save(commit=False)
+            expense_form = ExpenseForm(request.POST, user=request.user)
+            if expense_form.is_valid():
+                expense = expense_form.save(commit=False)
                 expense.user = request.user
                 expense.save()
                 return redirect('dashboard')
@@ -46,11 +49,7 @@ def dashboard(request):
                 )
                 return redirect('dashboard')
 
-    # Initialize empty forms
-    form = ExpenseForm(user=request.user)
-    category_form = CategoryForm()
-    budget_form = BudgetForm(user=request.user)
-
+    
     expenses = Expense.objects.filter(user=request.user).order_by('-date')
     categories = Category.objects.filter(user=request.user)
     budgets = Budget.objects.filter(user=request.user)
@@ -76,8 +75,6 @@ def dashboard(request):
             percentage = 0
             capped_percentage = 0
 
-        # REMOVED: budget_progress.html = True (This caused the crash!)
-
         budget_progress.append({
             'category': cat.name,
             'spent': spent,
@@ -91,7 +88,7 @@ def dashboard(request):
         'categories': categories,
         'total_spent': total_spent,
         'today': today,
-        'form': form,
+        'expense_form': expense_form,
         'category_form': category_form,
         'budget_form': budget_form,
         'budget_progress': budget_progress,

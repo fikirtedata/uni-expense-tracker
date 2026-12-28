@@ -71,7 +71,7 @@
                 <h2>Expense</h2>
                 <form method="post">
                     {% csrf_token %}
-                    {{ form.as_p }}
+                    {{ expense_form.as_p }}
                     <button type="submit" name="add_expense" class="btn-expense">Add Expense</button>
                 </form>
             </div>
